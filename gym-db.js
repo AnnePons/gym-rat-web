@@ -39,6 +39,7 @@
   window.claude = { use: function (n) { return n === 'db' ? lista.then(function () { return db; }) : n === 'user' ? lista.then(function () { return user; }) : Promise.resolve(null); } };
   window.gymSignOut = async function () { try { await sb.auth.signOut(); } catch (e) {} try { localStorage.removeItem('miplan-salud-v1'); localStorage.removeItem('miplan-salud-v1-draft'); } catch (e) {} location.replace(location.pathname); };
   window.gymStepsUrl = function () { return cfg.url + '/rest/v1/rpc/gym_pasos?apikey=' + cfg.anon; };
+  window.gymSetPassword = async function (pw) { var r = await sb.auth.updateUser({ password: pw }); if (r.error) throw r.error; return true; };
   window.gymToken = async function (nueva) { var r = await sb.rpc('gym_token', { nueva: !!nueva }); if (r.error) throw r.error; return r.data; };
   window.gymReloadDay = async function (k) { var r = await sb.from('gym_docs').select('data').eq('path', 'data/users/' + uid + '/profile/days/' + k).maybeSingle(); return r.data ? r.data.data : null; };
 

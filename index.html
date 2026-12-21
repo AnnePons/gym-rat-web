@@ -1230,7 +1230,7 @@ function viewPlan() {
     <div class="card"><div class="row sp" style="flex-wrap:nowrap"><div class="row" style="flex-wrap:nowrap">${mascotSVG('bien', 1, p.invited, 56)}<div><h3>Tu mascota</h3><p class="muted">Se alimenta de tus logros</p></div></div>
       <button class="chip${p.mascotOn === false ? '' : ' on'}" data-act="mascot-toggle" role="switch" aria-checked="${p.mascotOn !== false}">${p.mascotOn === false ? 'Apagada' : 'Activada'}</button></div>
       ${p.mascotOn === false ? '' : `<label class="f" for="mascot-name">Su nombre</label><input class="i" id="mascot-name" maxlength="20" value="${esc(p.mascotName || 'Gym Rat')}"><label class="f">Elige tu Gym Rat</label>${ratPick(p.rat || 'chica', 'data-act="rat-set"')}`}</div>
-    ${window.GYM ? gymStepsCard() : ''}<button class="btn w ghost" style="margin-top:16px" data-act="redo">Rehacer mi ficha</button>${window.GYM ? `<button class="btn w ghost" style="margin-top:10px" data-act="gym-logout">Cerrar sesión${window.gymEmail ? ' (' + esc(window.gymEmail) + ')' : ''}</button>` : ''}
+    ${window.GYM ? gymStepsCard() : ''}${window.GYM ? `<div class="card"><h3>Tu cuenta</h3>${window.gymEmail ? `<p class="muted" style="margin-top:4px">${esc(window.gymEmail)}</p>` : ''}<button class="btn w ghost" style="margin-top:12px" data-act="gym-pass">Cambiar contraseña</button><button class="btn w ghost" style="margin-top:10px" data-act="gym-logout">Cerrar sesión</button></div>` : ''}<button class="btn w ghost" style="margin-top:16px" data-act="redo">Rehacer mi ficha</button>
     <p class="disc">Orientación general para personas sanas. No es consejo médico ni de un dietista-nutricionista. Si tienes una enfermedad, estás embarazada o tomas medicación, consulta con un profesional antes de seguir este plan. Para cuando la app se pueda vender, revisarlo con un profesional sanitario colegiado.</p>
     ${S.mode !== 'cloud' ? '<p class="disc">Tus datos se están guardando solo en este navegador.</p>' : ''}
   </div>`;
@@ -1249,6 +1249,9 @@ function renderSheet() {
   if (s.type === 'planday') h = sheetPlanDay(s);
   if (s.type === 'meas') h = sheetMeas();
   if (s.type === 'checkin') h = sheetCheckin(s);
+  if (s.type === 'gympass') h = sheetHead('Cambiar contraseña') + `<form onsubmit="return false"><input type="email" autocomplete="username" value="${esc(window.gymEmail || '')}" hidden><label class="f" for="gp-1">Contraseña nueva (mínimo 8)</label><input class="i" id="gp-1" type="password" autocomplete="new-password" minlength="8">
+    <label class="f" for="gp-2">Repítela</label><input class="i" id="gp-2" type="password" autocomplete="new-password" minlength="8"><p id="gp-msg" role="alert" style="min-height:22px;margin-top:8px;color:#FF9C85;font-weight:600"></p>
+    <button class="btn w" style="margin-top:6px" data-act="gym-pass-save">Guardar contraseña</button></form>`;
   if (s.type === 'shop') h = sheetShop();
   if (s.type === 'num') { const d = S.days[todayK()] || {}, w = s.f === 'water';
     h = sheetHead(w ? 'Agua de hoy' : 'Pasos de hoy') + `<label class="f" for="num-in">${w ? 'Vasos de 250 ml' : 'Pasos en total'}</label><input class="i" id="num-in" inputmode="numeric" value="${num(d[s.f])}" style="font-size:28px;font-weight:800">
@@ -1593,6 +1596,11 @@ document.addEventListener('click', async e => {
     case 'gym-tok-new': try { S.gymTok = await window.gymToken(true); render(); toast('Clave nueva. Ponla en tu Atajo.'); } catch { toast('No he podido cambiar la clave'); } break;
     case 'gym-tok-copy': try { await navigator.clipboard.writeText(S.gymTok); toast('Clave copiada'); } catch { const r = document.createRange(); r.selectNodeContents($('#gym-key')); getSelection().removeAllRanges(); getSelection().addRange(r); toast('Mantén pulsado para copiar'); } break;
     case 'gym-url-copy': try { await navigator.clipboard.writeText(window.gymStepsUrl()); toast('Dirección copiada'); } catch { toast('Mantén pulsado el texto para copiarlo'); } break;
+    case 'gym-pass': openSheet('gympass'); break;
+    case 'gym-pass-save': { const a = $('#gp-1').value, c = $('#gp-2').value, m = $('#gp-msg');
+      if (a.length < 8) { m.textContent = 'Mínimo 8 caracteres.'; return; } if (a !== c) { m.textContent = 'Las dos contraseñas no coinciden.'; return; }
+      b.disabled = true; m.textContent = 'Guardando…';
+      try { await window.gymSetPassword(a); closeSheet(); toast('Contraseña cambiada'); } catch (er) { b.disabled = false; m.textContent = /same|different/i.test(er?.message || '') ? 'Tiene que ser distinta de la actual.' : /weak|short/i.test(er?.message || '') ? 'Elige una contraseña más segura.' : 'No se ha podido cambiar. Prueba otra vez.'; } break; }
     case 'gym-logout': window.gymSignOut(); break;
     case 'mascot-toggle': S.profile.mascotOn = S.profile.mascotOn === false; saveProfile(); render(); break;
     case 'invite': { const first = !S.profile.invited; try { await navigator.clipboard.writeText(INVITE); toast('Invitación copiada. Pégala donde quieras.'); } catch { const r = document.createRange(); r.selectNodeContents($('#invite-text')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); toast('Texto seleccionado: cópialo y compártelo.'); }
