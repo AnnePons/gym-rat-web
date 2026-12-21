@@ -468,7 +468,7 @@ const EX = {
   row_db_incl: ['Remo con mancuerna en banco inclinado', 'mancuernas+banco', 'kg/mano', .1, 1, 'row'], facepull: ['Face pull en polea', 'poleas', 'kg', .1, 2.5, 'facepull'],
   hammer: ['Curl martillo', 'mancuernas', 'kg/mano', .05, 1, 'curl'], tri_oh: ['Extensión de tríceps sobre la cabeza', 'poleas|mancuernas', 'kg', .08, 2.5, 'triext'],
   split_glute: ['Sentadilla búlgara (enfoque glúteo)', 'mancuernas+banco', 'kg/mano', .05, 1, 'split'], hip_sl: ['Hip thrust a una pierna', 'banco', 'corporal', 0, 0, 'bridge'],
-  press_sl: ['Prensa a una pierna, pies altos', 'prensa', 'kg', .4, 5, 'legpress'], stairs: ['Escaleras (máquina)', 'cardio', 'min', 0, 0, 'stairs'],
+  press_sl: ['Prensa a una pierna, pies altos', 'prensa', 'kg', .4, 5, 'legpress'], stairs: ['Escaleras (máquina)', 'cardio', 'min', 0, 0, 'stairs'], treadmill: ['Cinta inclinada', 'cardio', 'min', 0, 0, 'walkincl'],
   ab_wheel: ['Rueda abdominal o leñador en polea', 'nada', 'corporal', 0, 0, 'wheel'], crunch_cable: ['Crunch en polea', 'poleas', 'kg', .15, 2.5, 'crunch'],
   hypo: ['Hipopresivos', 'nada', 'corporal', 0, 0, 'hypo'],
   plank: ['Plancha', 'nada', 'seg', 0, 0, 'plank'], deadbug: ['Dead bug', 'nada', 'corporal', 0, 0, 'deadbug'], sideplank: ['Plancha lateral', 'nada', 'seg', 0, 0, 'sideplank']
@@ -511,13 +511,13 @@ const ANNE_NOTE = 'Descansa 60-90 s. Deja 1-2 repeticiones en reserva. Cuando ha
 const ANNE = [
   {i: 0, label: 'Glúteo (cadera)', ex: [[['hip_mach', 'hip_bar', 'hip_smith', 'hip_db'], 4, 8, 10], [['rdl_bar', 'rdl_smith', 'rdl_db'], 3, 10, 10], [['step_glute', 'step_db'], 3, 10, 10, 'Por pierna · cuerpo inclinado hacia delante'],
     [['hyper45', 'pull_through'], 3, 12, 15, 'Espalda redondeada, empuja con el glúteo'], [['abd_ss', 'abd_cable', 'abd_band'], 3, 20, 20, 'Superserie: 20 inclinada hacia delante + 20 apoyada atrás, sin descanso'],
-    [['kick_cable', 'glute_mach', 'kick_band'], 3, 12, 12, 'Por pierna'], [['knee_raise'], 3, 12, 12, 'Core'], [['deadbug'], 3, 10, 10, 'Core · por lado'], [['plank'], 3, 30, 30, 'Core']]},
+    [['kick_cable', 'glute_mach', 'kick_band'], 3, 12, 12, 'Por pierna'], [['knee_raise'], 3, 12, 12, 'Core'], [['deadbug'], 3, 10, 10, 'Core · por lado'], [['plank'], 3, 30, 30, 'Core'], [['treadmill', 'stairs'], 1, 15, 20, 'Para terminar · inclinación 8-12 % · 5-5,5 km/h · puedes hablar, pero cuesta']]},
   {i: 1, label: 'Espalda y brazos', note: 'Espalda marcada, no ancha: sin press militar pesado ni muchas elevaciones laterales.', ex: [[['pulldown_close', 'pulldown'], 4, 10, 10], [['pullover_cable', 'pullover'], 3, 12, 12],
-    [['row_db_incl', 'row_db'], 3, 10, 10, 'Pecho apoyado en el banco'], [['facepull', 'row_band'], 3, 15, 15], [['curl_cable', 'curl_db'], 3, 12, 12], [['hammer'], 3, 12, 12], [['tri_cable', 'tri_db'], 3, 12, 12], [['tri_oh', 'tri_db'], 3, 12, 12]]},
+    [['row_db_incl', 'row_db'], 3, 10, 10, 'Pecho apoyado en el banco'], [['facepull', 'row_band'], 3, 15, 15], [['curl_cable', 'curl_db'], 3, 12, 12], [['hammer'], 3, 12, 12], [['tri_cable', 'tri_db'], 3, 12, 12], [['tri_oh', 'tri_db'], 3, 12, 12], [['treadmill', 'stairs'], 1, 15, 20, 'Para terminar · inclinación 8-12 % · 5-5,5 km/h · puedes hablar, pero cuesta']]},
   {i: 3, label: 'Glúteo y pierna', ex: [[['split_glute', 'split_db', 'split_bw'], 4, 8, 10, 'Por pierna · tronco inclinado, paso largo'], [['hip_sl', 'sl_bridge'], 3, 10, 10, 'Por pierna'],
-    [['press_sl', 'leg_press'], 3, 12, 12, 'Por pierna · pie alto en la plataforma'], [['ham_mach', 'sl_rdl'], 3, 12, 12, 'Tumbada'], [['abd_mach', 'abd_cable', 'abd_band'], 3, 15, 20], [['stairs'], 1, 10, 10, 'Para terminar']]},
+    [['press_sl', 'leg_press'], 3, 12, 12, 'Por pierna · pie alto en la plataforma'], [['ham_mach', 'sl_rdl'], 3, 12, 12, 'Tumbada'], [['abd_mach', 'abd_cable', 'abd_band'], 3, 15, 20], [['treadmill', 'stairs'], 1, 15, 20, 'Para terminar · inclinación 8-12 % · 5-5,5 km/h · puedes hablar, pero cuesta']]},
   {i: 4, label: 'Superior ligero y abdomen', ex: [[['row_cable', 'row_db'], 3, 12, 12], [['pulldown', 'pull_band'], 3, 12, 12], [['tri_cable', 'tri_db'], 3, 15, 15], [['ab_wheel'], 3, 12, 12],
-    [['crunch_cable', 'deadbug'], 3, 15, 15], [['hypo'], 3, 3, 5, 'Apneas por serie · lejos de las comidas']]}];
+    [['crunch_cable', 'deadbug'], 3, 15, 15], [['hypo'], 3, 3, 5, 'Apneas por serie · lejos de las comidas'], [['treadmill', 'stairs'], 1, 15, 20, 'Para terminar · inclinación 8-12 % · 5-5,5 km/h · puedes hablar, pero cuesta']]}];
 function anneWeek(p) {
   const eq = eqSet(p), dl = cycleInfo(p).ph[0] === 'descarga';
   return DOW.map((d, i) => { const a = ANNE.find(x => x.i === i);
@@ -625,12 +625,14 @@ press_sl|Glúteo mayor, isquios, cuádriceps|Un pie en la parte alta de la plata
 stairs|Glúteo, cuádriceps, corazón|Ritmo en el que puedas hablar con frases cortas;Apoya todo el pie en cada escalón;Tronco algo inclinado, sin colgarte de las barras;Si cuesta, baja el nivel antes que agarrarte|Apoyarte en los brazos;Subir de puntillas;Empezar demasiado rápido
 ab_wheel|Abdomen, dorsal|De rodillas, rueda bajo los hombros;Abdomen apretado y pelvis metida;Rueda hacia delante solo hasta donde mantengas la espalda recta;Vuelve tirando con el abdomen. Alternativa: leñador en polea, girando el tronco de arriba abajo con brazos rectos|Hundir la zona lumbar;Ir demasiado lejos el primer día;Volver con la cadera primero
 crunch_cable|Abdomen|De rodillas frente a la polea alta, cuerda junto a la cabeza;Cadera quieta;Enrolla el tronco llevando los codos hacia los muslos;Sube despacio sin soltar la tensión|Mover la cadera hacia atrás;Tirar con los brazos;Usar tanto peso que te levanta
+treadmill|Glúteo, femoral, gemelos, corazón|Inclinación 8-12 % y velocidad 5-5,5 km/h;Ritmo en el que puedas hablar, pero te cueste;Paso natural, apoyando todo el pie;Abdomen activo y tronco algo inclinado hacia delante, sin agarrarte a la barandilla|Agarrarte a la barandilla (le quitas el trabajo al glúteo);Echarte hacia atrás;Pasos cortos de puntillas
 hypo|Faja abdominal, suelo pélvico|De pie, rodillas algo dobladas y espalda larga;Suelta todo el aire;Sin coger aire, abre las costillas como si respiraras: el abdomen se mete solo;Aguanta 10-20 segundos y respira con calma entre apneas|Hacerlo justo después de comer;Apretar el abdomen con fuerza;Hacerlo con tensión alta, embarazo o problemas de salud sin consultar`;
 const HOW = Object.fromEntries(HOW_TXT.split('\n').map(l => { const [k, m, c, e] = l.split('|'); return [k, {m, c: c.split(';'), e: e.split(';')}]; }));
 
 /* ---------- ilustraciones propias: figura de palitos, inicio y final ---------- */
 // h cabeza, s hombro, p cadera, k rodilla, a tobillo, e codo, w muñeca; mayúsculas = extremidad lejana. Tras «|»: P disco, D mancuerna, G kettlebell, B banco x,y,w,h, M máquina x,y,w,h, C cable x1,y1,x2,y2, R barra x1,y1,x2,y2
 const POSE = {
+  walkincl: ['h66,14 s64,28 p60,58 k70,76 a70,94 K52,82 A44,100 e70,44 w76,54 E56,42 W52,52|C20,112,110,82', 'h66,14 s64,28 p60,58 k58,80 a52,100 K68,74 A72,92 e54,44 w50,54 E72,42 W78,52|C20,112,110,82'],
   pulloverc: ['h68,22 s64,34 p54,64 k58,86 a56,108 e80,24 w96,16|C116,0,96,16', 'h68,22 s64,34 p54,64 k58,86 a56,108 e74,50 w72,66|C116,0,72,66'],
   facepull: ['h60,16 s60,30 p60,62 k61,86 a60,108 e78,30 w96,30|C120,28,96,30', 'h58,16 s58,30 p58,62 k59,86 a58,108 e50,18 w70,14|C120,28,70,14'],
   wheel: ['h80,58 s70,64 p46,80 k40,106 a14,108 e72,86 w76,102|P76,102', 'h102,84 s92,90 p62,94 k40,106 a14,108 e104,98 w108,102|P108,102'],
@@ -1393,8 +1395,16 @@ function sheetPlanDay(s) {
 }
 function newDraft(di) {
   const d = P().week[di];
-  return {id: 'w' + Date.now(), date: todayK(), label: d.label, note: d.note || '', di, ts: Date.now(), start: Date.now(), rest: 90, ex: d.ex.map(e => { const sg = suggest(e.k, e.lo, e.hi), last = lastFor(e.k);
-    return {k: e.k, lo: e.lo, hi: e.hi, note: e.note || '', tip: sg.text, up: !!sg.up, last: last ? last.sets.map(s => EX[e.k][2] === 'corporal' || EX[e.k][2] === 'seg' || EX[e.k][2] === 'min' ? `${s.reps}` : `${fmt1(s.kg)}×${s.reps}`).join(', ') : '', first: !last, sets: Array.from({length: e.sets}, () => ({kg: last ? (sg.kg || '') : '', reps: '', done: false}))}; })};
+  return {id: 'w' + Date.now(), date: todayK(), label: d.label, note: d.note || '', di, ts: Date.now(), start: Date.now(), rest: 90, ex: d.ex.map(draftEx)};
+}
+function draftEx(e) { const sg = suggest(e.k, e.lo, e.hi), last = lastFor(e.k);
+    return {k: e.k, lo: e.lo, hi: e.hi, note: e.note || '', tip: sg.text, up: !!sg.up, last: last ? last.sets.map(s => EX[e.k][2] === 'corporal' || EX[e.k][2] === 'seg' || EX[e.k][2] === 'min' ? `${s.reps}` : `${fmt1(s.kg)}×${s.reps}`).join(', ') : '', first: !last, sets: Array.from({length: e.sets}, () => ({kg: last ? (sg.kg || '') : '', reps: '', done: false}))}; }
+// Si el programa gana ejercicios nuevos mientras hay una sesión abierta, se añaden al final sin tocar lo ya hecho
+function syncDraft() {
+  const w = S.draft; if (!w || w.edit || w.date !== todayK()) return;
+  const d = P().week[w.di]; if (!d || d.rest || d.label !== w.label) return;
+  const add = d.ex.filter(e => !w.ex.some(x => x.k === e.k) && !(EX[e.k][2] === 'min' && w.ex.some(x => EX[x.k]?.[2] === 'min')));
+  if (add.length) { w.ex.push(...add.map(draftEx)); keepDraft(); }
 }
 const woDone = w => w.ex.filter(e => e.done).length;
 const mmss = ms => { const t = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
@@ -1656,8 +1666,8 @@ document.addEventListener('click', async e => {
     case 'water': { const k = todayK(), d = day(k), n = +v, bf = {steps: d.steps, water: d.water, k: totals(k).k}; undoable(snapDay(k)); d.water = num(d.water) === n ? n - 1 : n; saveDay(k); render(); toast(`Agua: ${d.water} ${d.water === 1 ? 'vaso' : 'vasos'}`); celebrate(k, bf); break; }
     case 'save-weight': { const raw = $('#weight-in').value.trim(), w = num(raw), k = todayK(); if (raw === '' && num(day(k).weight)) { undoable(snapDay(k)); day(k).weight = 0; saveDay(k); render(); toast('Peso de hoy borrado'); break; } if (w < 30 || w > 300) return toast('Revisa el peso'); undoable(snapDay(k)); day(k).weight = r1(w); saveDay(k); render(); toast('Peso guardado'); break; }
     case 'plan-day': openSheet('planday', {d: +b.dataset.d}); break;
-    case 'start-wo': { const di = +b.dataset.d; if (!S.draft || S.draft.di !== di || S.draft.date !== todayK()) { S.draft = newDraft(di); keepDraft(); } S.woOpen = null; openSheet('wo'); break; }
-    case 'wo-resume': S.woOpen = null; openSheet('wo'); break;
+    case 'start-wo': { const di = +b.dataset.d; if (!S.draft || S.draft.di !== di || S.draft.date !== todayK()) { S.draft = newDraft(di); keepDraft(); } else syncDraft(); S.woOpen = null; openSheet('wo'); break; }
+    case 'wo-resume': syncDraft(); S.woOpen = null; openSheet('wo'); break;
     case 'set-done': { const w = S.draft, i = +b.dataset.i, j = +b.dataset.j, e = w.ex[i], st = e.sets[j], prev = JSON.parse(JSON.stringify(e)), wasDone = e.done;
       undoable(() => { if (S.draft === w) { w.ex[i] = prev; keepDraft(); const y = $('.sheet')?.scrollTop; renderSheet(); const el = $('.sheet'); if (el) el.scrollTop = y; } });
       st.done = !st.done;
