@@ -69,6 +69,9 @@ input.i:focus,select.i:focus{border-color:var(--lime);outline:0}
 .x{border:0;background:var(--card2);width:44px;height:44px;border-radius:50%;font-size:22px;line-height:1;color:var(--ink)}
 .toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--lime);color:#0F1222;padding:12px 18px;border-radius:16px;z-index:50;font-weight:800;max-width:90vw;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.4)}
 .toast.gold{background:var(--yellow)}
+.shop{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:inherit;font-size:16px;cursor:pointer;padding:6px 2px}
+.shop .bx{width:24px;height:24px;border-radius:8px;border:2px solid var(--line);flex:none}
+.shop.on .bx{background:var(--lime);border-color:var(--lime)}.shop.on span{text-decoration:line-through;color:var(--soft)}
 .toast.undo{display:flex;align-items:center;gap:14px;text-align:left;padding:8px 8px 8px 18px;width:min(92vw,440px);box-sizing:border-box}.toast.undo span{flex:1}
 .toast.undo button{flex:none;min-height:44px;padding:0 16px;border-radius:12px;border:0;background:#0F1222;color:var(--lime);font:inherit;font-weight:800;font-size:16px;cursor:pointer}
 .tapnum{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;text-align:left;display:inline-flex;align-items:baseline;gap:8px}
@@ -901,6 +904,153 @@ function ring(val, max, size, stroke, col, track, inner) {
   return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${track}" stroke-width="${stroke}"/>${f > 0 ? `<circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${col}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${c * f} ${c}" transform="rotate(-90 ${size / 2} ${size / 2})"/>` : ''}${inner || ''}</svg>`;
 }
 
+/* ---------- dieta personalizada (sin IA: platos de supermercado y cálculo propio) ---------- */
+// rol: P proteína (sube o baja para la proteína), C hidratos y F grasa (ajustan las calorías), V verdura o fruta (fija)
+const DISHES = [
+  ['Tostadas con pavo y tomate', 'd', 'Pan integral:70:C|Pavo en lonchas:60:P|Tomate:60:V|Aceite de oliva:5:F'],
+  ['Avena con yogur proteico y plátano', 'd', 'Copos de avena:45:C|Yogur proteico 0%:250:P|Plátano:100:V'],
+  ['Tortilla francesa con pan integral', 'd', 'Huevo:120:P|Claras de huevo:100:P|Pan integral:60:C|Aceite de oliva:5:F'],
+  ['Skyr con muesli y arándanos', 'd', 'Skyr natural:250:P|Muesli:40:C|Arándanos:80:V'],
+  ['Tostada de queso batido y jamón', 'd', 'Pan de centeno:60:C|Queso fresco batido 0%:150:P|Jamón serrano:30:P|Tomate:50:V'],
+  ['Porridge de avena con proteína y manzana', 'd', 'Copos de avena:50:C|Proteína whey en polvo:25:P|Manzana:120:V|Semillas de chía:10:F'],
+  ['Tostadas con hummus y tofu', 'd', 'Pan integral:70:C|Tofu firme:100:P|Hummus:40:F|Tomate:60:V'],
+  ['Bebida de soja con avena, plátano y tofu', 'd', 'Bebida de soja:250:V|Tofu firme:80:P|Copos de avena:45:C|Plátano:100:V'],
+  ['Tortitas de arroz con huevo y aguacate', 'd', 'Tortitas de arroz:30:C|Huevo:120:P|Aguacate:40:F|Tomate:60:V'],
+  ['Claras con patata y naranja', 'd', 'Claras de huevo:200:P|Patata cocida:120:C|Aceite de oliva:5:F|Naranja:150:V'],
+  ['Tortitas de arroz con tofu y tomate', 'd', 'Tortitas de arroz:30:C|Tofu firme:120:P|Tomate:80:V|Aceite de oliva:5:F'],
+  ['Yogur proteico con nueces', 'm', 'Yogur proteico 0%:250:P|Nueces:15:F'],
+  ['Queso batido con fresas', 'm', 'Queso fresco batido 0%:200:P|Fresas:150:V'],
+  ['Manzana y almendras', 'm', 'Manzana:150:V|Almendras:20:F'],
+  ['Tortitas de arroz con pavo', 'm', 'Tortitas de arroz:20:C|Pavo en lonchas:60:P'],
+  ['Batido de proteína con plátano', 'm', 'Proteína whey en polvo:25:P|Leche desnatada:250:P|Plátano:100:V'],
+  ['Edamame', 'm', 'Edamame:150:P'],
+  ['Kéfir con arándanos', 'm', 'Kéfir:250:P|Arándanos:80:V'],
+  ['Hummus con zanahoria y tortitas', 'm', 'Hummus:50:F|Zanahoria:120:V|Tortitas de arroz:15:C'],
+  ['Pollo a la plancha con arroz y brócoli', 'a', 'Pechuga de pollo:150:P|Arroz blanco cocido:150:C|Brócoli:150:V|Aceite de oliva:10:F'],
+  ['Salmón al horno con patata y judías', 'a', 'Salmón:140:P|Patata cocida:200:C|Judías verdes:150:V|Aceite de oliva:5:F'],
+  ['Merluza con calabacín y quinoa', 'a', 'Merluza:200:P|Quinoa cocida:150:C|Calabacín:150:V|Aceite de oliva:10:F'],
+  ['Lentejas estofadas con huevo duro', 'a', 'Lentejas cocidas:250:C|Huevo:60:P|Zanahoria:60:V|Cebolla:40:V|Aceite de oliva:10:F'],
+  ['Pasta con atún y tomate', 'a', 'Pasta cocida:180:C|Atún en lata al natural:100:P|Tomate frito:60:V|Aceite de oliva:5:F'],
+  ['Ternera con boniato y ensalada', 'a', 'Ternera magra:150:P|Boniato asado:200:C|Ensalada mixta sin aliñar:150:V|Aceite de oliva:10:F'],
+  ['Pavo con pimientos y arroz integral', 'a', 'Pechuga de pavo:150:P|Arroz integral cocido:150:C|Pimiento:120:V|Aceite de oliva:10:F'],
+  ['Tortilla de claras con espinacas', 'a', 'Huevo:60:P|Claras de huevo:200:P|Espinacas:150:V|Pan integral:60:C|Aceite de oliva:5:F'],
+  ['Garbanzos con espinacas y huevo', 'a', 'Garbanzos cocidos:200:C|Huevo:60:P|Espinacas:150:V|Aceite de oliva:10:F'],
+  ['Ensalada de pollo con aguacate', 'a', 'Pechuga de pollo:150:P|Lechuga:100:V|Tomate:100:V|Aguacate:50:F|Pan integral:50:C'],
+  ['Dorada al horno con patata', 'a', 'Dorada:250:P|Patata cocida:200:C|Pimiento:100:V|Aceite de oliva:10:F'],
+  ['Tofu salteado con verduras y arroz', 'a', 'Tofu firme:200:P|Arroz blanco cocido:150:C|Brócoli:100:V|Pimiento:80:V|Aceite de oliva:10:F'],
+  ['Wrap de pollo y verduras', 'a', 'Tortilla de trigo (wrap):60:C|Pechuga de pollo:120:P|Queso fresco batido 0%:50:P|Lechuga:50:V|Tomate:60:V'],
+  ['Gambas con arroz y espárragos', 'a', 'Gambas:200:P|Arroz blanco cocido:150:C|Espárragos verdes:120:V|Aceite de oliva:10:F'],
+  ['Lomo de cerdo con patata y pimientos', 'a', 'Lomo de cerdo:150:P|Patata cocida:200:C|Pimiento:100:V|Aceite de oliva:5:F'],
+  ['Alubias con judías verdes y queso fresco', 'a', 'Alubias cocidas:200:C|Queso fresco de Burgos:100:P|Judías verdes:100:V|Aceite de oliva:10:F'],
+  ['Hamburguesa de ternera con patata y ensalada', 'a', 'Hamburguesa de ternera:150:P|Patata cocida:150:C|Ensalada mixta sin aliñar:150:V|Aceite de oliva:5:F'],
+  ['Revuelto de champiñones con pavo', 'a', 'Huevo:120:P|Pechuga de pavo:80:P|Champiñones:150:V|Pan integral:50:C|Aceite de oliva:5:F'],
+  ['Crema de calabaza con sardinas y pan', 'a', 'Calabaza:250:V|Sardinas en lata:80:P|Pan integral:50:C|Aceite de oliva:5:F'],
+  ['Pasta con tofu y tomate', 'a', 'Pasta cocida:180:C|Tofu firme:150:P|Tomate frito:60:V|Aceite de oliva:5:F'],
+  ['Bacalao con garbanzos y pimiento', 'a', 'Bacalao fresco:200:P|Garbanzos cocidos:150:C|Pimiento:100:V|Aceite de oliva:10:F']
+].map(([n, ty, cs]) => ({n, ty, cs: cs.split('|').map(x => { const [f, g, r] = x.split(':'); return {f: FOODS.find(y => y.n === f), g: +g, r}; }).filter(c => c.f)}));
+const DIET_SPLIT = {3: [['desayuno', .27], ['comida', .4], ['cena', .33]], 4: [['desayuno', .23], ['comida', .35], ['merienda', .14], ['cena', .28]], 5: [['desayuno', .2], ['comida', .32], ['merienda', .12], ['cena', .27], ['snacks', .09]]};
+const MEAL_TY = {desayuno: 'd', merienda: 'm', snacks: 'm', comida: 'a', cena: 'a'};
+const VEG_X = ['k', 'c', 'p', 'm'];
+const dietCfg = () => ({meals: 5, veg: false, swaps: {}, ...(S.profile.diet || {})});
+const hsh = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+function dishOk(d) {
+  const p = S.profile, cfg = dietCfg(), ex = new Set([...(p.excl || []), ...(cfg.veg ? VEG_X : [])]);
+  const words = norm(p.exclTxt || '').split(/[,;]+| y /).map(w => w.trim()).filter(w => w.length > 2);
+  return d.cs.every(c => ![...c.f.t].some(t => ex.has(t)) && !words.some(w => c.f.s.includes(w) || norm(d.n).includes(w)));
+}
+const nut = (c, g) => ({k: c.f.k * g / 100, p: c.f.p * g / 100, c: c.f.c * g / 100, f: c.f.f * g / 100});
+const sumN = items => items.reduce((a, x) => ({k: a.k + x.k, p: a.p + x.p, c: a.c + x.c, f: a.f + x.f}), {k: 0, p: 0, c: 0, f: 0});
+function dietTargets() { const pl = P(), p = S.profile; return {kcal: pl.kcal, prot: Math.max(pl.prot, Math.ceil(1.8 * num(p.weight)))}; }
+// reparte la proteína y las calorías del día entre los platos y ajusta gramos
+function fitDay(meals, T) {
+  const rd = (c, g) => { if (c.f.n === 'Huevo') return Math.max(60, Math.round(g / 60) * 60); return Math.max(5, Math.round(g / 5) * 5); };
+  const lim = (c, s) => Math.min(clamp(s, c.r === 'P' ? .5 : .35, c.r === 'P' ? 2.6 : 3), (c.f.n === 'Huevo' ? 180 : 350) / c.g);
+  for (const m of meals) { m.sp = 1; m.sc = 1; }
+  for (let it = 0; it < 14; it++) {
+    for (const m of meals) {
+      const Pm = T.prot * m.share * (m.ty === 'm' ? .8 : 1.05), Km = T.kcal * m.share;
+      const part = r => sumN(m.d.cs.filter(c => r.includes(c.r)).map(c => nut(c, c.g)));
+      const pp = part('P'), pcf = part('CF'), pv = part('V');
+      if (pp.p > 0) m.sp = clamp((Pm - pcf.p * m.sc - pv.p) / pp.p, .5, 2.6);
+      if (pcf.k > 0) m.sc = clamp((Km - pp.k * m.sp - pv.k) / pcf.k, .35, 3);
+    }
+    // corrección del día entero
+    const tot = sumN(meals.flatMap(m => m.d.cs.map(c => nut(c, c.g * (c.r === 'P' ? m.sp : c.r === 'V' ? 1 : m.sc)))));
+    if (tot.p < T.prot) for (const m of meals) m.sp = Math.min(2.6, m.sp * Math.min(1.25, T.prot / Math.max(tot.p, 1) + .02));
+    const t2 = sumN(meals.flatMap(m => m.d.cs.map(c => nut(c, c.g * (c.r === 'P' ? m.sp : c.r === 'V' ? 1 : m.sc)))));
+    const flex = sumN(meals.flatMap(m => m.d.cs.filter(c => c.r === 'C' || c.r === 'F').map(c => nut(c, c.g * m.sc))));
+    if (flex.k > 0) { const f = clamp(1 + (T.kcal - t2.k) / flex.k, .6, 1.6); for (const m of meals) m.sc = clamp(m.sc * f, .35, 3); }
+  }
+  for (const m of meals) m.items = m.d.cs.map(c => { const g = rd(c, c.g * lim(c, c.r === 'P' ? m.sp : c.r === 'V' ? 1 : m.sc)); return {n: c.f.n, g, cp: c, ...nut(c, g)}; });
+  // ajuste fino con gramos redondos: primero la proteína, luego las calorías (±3,5 %)
+  const all = meals.flatMap(m => m.items), tot = () => sumN(all);
+  const step = x => x.n === 'Huevo' ? 60 : x.n === 'Aceite de oliva' ? 5 : 10;
+  const setG = (x, g) => Object.assign(x, {g}, nut(x.cp, g));
+  const cap = x => Math.min(x.n === 'Huevo' ? 180 : x.n === 'Aceite de oliva' ? 35 : x.cp.r === 'C' ? 500 : 350, x.cp.g * (x.cp.r === 'P' ? 3 : 5)), low = x => x.cp.r === 'P' ? Math.max(step(x), x.cp.g * .5) : step(x);
+  for (let it = 0; it < 300; it++) {
+    const t = tot();
+    if (t.p < T.prot) { const x = all.filter(x => x.cp.r === 'P' && x.g + step(x) <= cap(x)).sort((a, b) => b.cp.f.p / b.cp.f.k - a.cp.f.p / a.cp.f.k || a.g / a.cp.g - b.g / b.cp.g)[0]; if (x) { setG(x, x.g + step(x)); continue; } }
+    if (t.k > T.kcal * 1.035) { const x = all.filter(x => (x.cp.r === 'C' || x.cp.r === 'F') && x.g - step(x) >= low(x)).sort((a, b) => b.k - a.k)[0]; if (x) { setG(x, x.g - step(x)); continue; }
+      const y = all.filter(x => x.cp.r === 'P' && x.g - step(x) >= low(x) && t.p - x.cp.f.p * step(x) / 100 >= T.prot).sort((a, b) => a.cp.f.p / a.cp.f.k - b.cp.f.p / b.cp.f.k)[0]; if (y) { setG(y, y.g - step(y)); continue; } }
+    if (t.k < T.kcal * .965) { const x = all.filter(x => (x.cp.r === 'C' || x.cp.r === 'F') && x.g + step(x) <= cap(x)).sort((a, b) => a.g / a.cp.g - b.g / b.cp.g)[0]; if (x) { setG(x, x.g + step(x)); continue; } }
+    break;
+  }
+  for (const m of meals) m.tot = sumN(m.items);
+  return sumN(meals.map(m => m.tot));
+}
+function dietWeek() {
+  const cfg = dietCfg(), ws = weekStart(todayK()), T = dietTargets(), split = DIET_SPLIT[cfg.meals] || DIET_SPLIT[5];
+  const pool = ty => DISHES.filter(d => d.ty === ty && dishOk(d));
+  const used = {}, days = [];
+  for (let di = 0; di < 7; di++) {
+    const k = addDays(ws, di), meals = [];
+    for (const [meal, share] of split) {
+      const ty = MEAL_TY[meal], cand = pool(ty), key = `${ws}|${di}|${meal}`;
+      if (!cand.length) { meals.push({meal, share, ty, d: null, key}); continue; }
+      const order = [...cand].sort((a, b) => (used[a.n] || 0) - (used[b.n] || 0) || hsh(key + a.n) - hsh(key + b.n));
+      const d = order[(cfg.swaps[key] || 0) % order.length]; used[d.n] = (used[d.n] || 0) + 1;
+      meals.push({meal, share, ty, d, key, alt: order.length});
+    }
+    const ok = meals.filter(m => m.d), s = ok.reduce((a, m) => a + m.share, 0) || 1;
+    for (const m of ok) m.share = m.share / s;
+    const tot = fitDay(ok, T);
+    days.push({k, di, meals, tot});
+  }
+  return {ws, T, days, cfg};
+}
+const dietFoodId = (k, meal) => `dieta-${k}-${meal}`;
+function viewDieta(W) {
+  const di = S.dietDay ?? dowIdx(todayK()), D = W.days[di], T = W.T, cfg = W.cfg;
+  const okK = Math.abs(D.tot.k - T.kcal) <= T.kcal * .05, okP = D.tot.p >= T.prot - 1;
+  const done = k => (S.days[k]?.foods || []);
+  const mealName = m => MEALS.find(x => x[0] === m)?.[1] || m;
+  return `<div class="card" style="background:linear-gradient(135deg,#1F3B1A,#1A1F36 70%)"><h2>Tu dieta de la semana</h2>
+      <p class="muted" style="margin-top:4px">Objetivo diario: ${fmt(T.kcal)} kcal (±5 %) y al menos ${T.prot} g de proteína.</p>
+      <div class="row" style="margin-top:12px;gap:6px;flex-wrap:nowrap">${DOW.map((n, i) => `<button class="chip${i === di ? ' on' : ''}" style="flex:1;min-width:0;padding:6px 0" data-act="diet-day" data-v="${i}" aria-label="${n}">${n.slice(0, 2)}</button>`).join('')}</div>
+      <div class="grid2" style="margin-top:12px">${[[fmt(D.tot.k), okK ? 'kcal · en objetivo' : 'kcal · aproximado', okK], [r0(D.tot.p) + ' g', okP ? 'proteína · cumplida' : 'proteína', okP]].map(([v, l, g]) => `<div style="background:rgba(0,0,0,.28);border-radius:18px;padding:12px 14px"><b class="num" style="display:block;font-size:30px;line-height:1.1;color:${g ? 'var(--lime)' : 'var(--yellow)'}">${v}</b><span class="muted" style="font-size:14px">${l}</span></div>`).join('')}</div></div>
+    ${D.meals.map(m => { if (!m.d) return `<div class="card"><h3>${mealName(m.meal)}</h3><p class="muted" style="margin-top:6px">No encuentro platos con tus filtros. Quita alguno en «Ajustes de la dieta».</p></div>`;
+      const ticked = done(D.k).some(f => f.id === dietFoodId(D.k, m.meal));
+      return `<div class="card meal"><div class="row sp"><h3>${mealName(m.meal)}</h3><span class="muted num">${fmt(m.tot.k)} kcal · P ${r0(m.tot.p)}</span></div>
+        <p style="margin-top:6px;font-weight:800;font-size:18px">${esc(m.d.n)}</p>
+        <ul style="margin:8px 0 0;padding-left:18px;color:var(--soft)">${m.items.map(x => `<li><span class="num">${x.n === 'Huevo' ? (x.g / 60) + (x.g === 60 ? ' huevo' : ' huevos') : fmt(x.g) + ' g'}</span> ${esc(x.n.toLowerCase())}</li>`).join('')}</ul>
+        <div class="row" style="margin-top:12px;flex-wrap:nowrap"><button class="btn sm${ticked ? '' : ' ghost'}" style="flex:1" data-act="diet-tick" data-v="${m.meal}" aria-pressed="${ticked}">${ticked ? 'Hecho' : 'Lo he comido'}</button>${m.alt > 1 ? `<button class="btn sm ghost" style="flex:1" data-act="diet-swap" data-v="${m.meal}">Cambiar plato</button>` : ''}</div></div>`; }).join('')}
+    <button class="btn w" style="margin-top:6px" data-act="diet-shop">Lista de la compra de la semana</button>
+    <div class="card"><h3>Ajustes de la dieta</h3><label class="f">Comidas al día</label><div class="grid3" style="margin-top:8px">${[3, 4, 5].map(n => `<button class="chip${cfg.meals == n ? ' on' : ''}" data-act="diet-meals" data-v="${n}">${n}</button>`).join('')}</div>
+      <label class="f">Tipo de dieta</label><div class="grid2" style="margin-top:8px"><button class="chip${cfg.veg ? '' : ' on'}" data-act="diet-veg" data-v="0">Como de todo</button><button class="chip${cfg.veg ? ' on' : ''}" data-act="diet-veg" data-v="1">Vegetariana</button></div>
+      <p class="muted" style="margin-top:10px">${(S.profile.excl || []).length || S.profile.exclTxt ? 'Quito lo que marcaste en tu ficha: ' + esc([...(S.profile.excl || []).map(x => EXCL.find(e => e[0] === x)?.[1]), S.profile.exclTxt].filter(Boolean).join(', ')) + '.' : 'Si hay algo que no comes, márcalo en «Rehacer mi ficha» (pestaña Plan).'} Las calorías se ajustan solas con tu revisión semanal.</p></div>
+    <p class="disc">Menú orientativo generado con tus datos. No es una dieta prescrita por un médico ni por un dietista-nutricionista. Si tienes alguna enfermedad, alergia grave, estás embarazada o tomas medicación, consulta con un profesional.</p>`;
+}
+function sheetShop() {
+  const W = dietWeek(), tot = {};
+  for (const D of W.days) for (const m of D.meals) for (const x of (m.items || [])) tot[x.n] = (tot[x.n] || 0) + x.g;
+  const grp = [['Proteínas', x => 'P'], ['Hidratos', x => 'C'], ['Fruta y verdura', x => 'V'], ['Otros', x => 'F']];
+  const roleOf = n => { for (const d of DISHES) for (const c of d.cs) if (c.f.n === n) return c.r; return 'F'; };
+  let have = {}; try { have = JSON.parse(localStorage.getItem('gym-compra-' + W.ws) || '{}'); } catch {}
+  const q = (n, g) => n === 'Huevo' ? `${Math.ceil(g / 60)} uds` : g >= 1000 ? `${(Math.ceil(g / 100) / 10).toLocaleString('es-ES')} kg` : `${fmt(Math.ceil(g / 10) * 10)} g`;
+  return sheetHead('Lista de la compra') + `<p class="muted">Para los 7 días de tu menú. Marca lo que ya tienes.</p>` + grp.map(([t, f]) => { const r = f(), its = Object.keys(tot).filter(n => roleOf(n) === r).sort();
+    return its.length ? `<h3 style="margin-top:16px">${t}</h3>${its.map(n => `<button class="shop${have[n] ? ' on' : ''}" data-act="shop-tick" data-v="${esc(n)}" aria-pressed="${!!have[n]}"><span class="bx"></span><span style="flex:1;text-align:left">${esc(n)}</span><b class="num">${q(n, tot[n])}</b></button>`).join('')}` : ''; }).join('');
+}
+
 /* ---------- onboarding ---------- */
 const OB_STEPS = 9;
 function obInit(prev) {
@@ -963,7 +1113,7 @@ function obFinish() {
     cycleStart: prev && prev.style === o.style && prev.cycleStart ? prev.cycleStart : todayK()};
   S.ob = null; S.tab = 'plan';
   const k = todayK(); if (!num(day(k).weight)) { day(k).weight = S.profile.weight; saveDay(k); }
-  for (const f of ['freezes', 'frozen', 'tokStart', 'tokW', 'mascotName', 'mascotOn', 'mascotLv', 'invited']) if (prev && prev[f] != null) S.profile[f] = prev[f];
+  for (const f of ['freezes', 'frozen', 'tokStart', 'tokW', 'mascotName', 'mascotOn', 'mascotLv', 'invited', 'diet']) if (prev && prev[f] != null) S.profile[f] = prev[f];
   reconcile(); saveProfile(); render(); toast(prev ? 'Plan actualizado' : '¡Tu plan está listo! Vamos.');
 }
 
@@ -1004,9 +1154,11 @@ function viewHoy() {
     ${inviteCard()}
   </div>`;
 }
+const comidaTabs = () => `<div class="tabs" style="margin:0 0 14px;grid-template-columns:repeat(2,minmax(0,1fr))">${[['registro', 'Lo que como'], ['dieta', 'Mi dieta']].map(([v, n]) => `<button class="${(S.comidaView || 'registro') === v ? 'on' : ''}" data-act="ctab" data-v="${v}">${n}</button>`).join('')}</div>`;
 function viewComida() {
+  if (S.comidaView === 'dieta') return `<div class="band"><div class="in">${comidaTabs()}<h1>Dieta personalizada</h1><p class="muted" style="margin-top:4px">Menú de la semana hecho con tus calorías y tu proteína.</p></div></div><div class="wrap">${viewDieta(dietWeek())}</div>`;
   const k = S.foodDay || todayK(), t = totals(k), pl = P(), d = S.days[k] || {foods: []};
-  return `<div class="band"><div class="in"><div class="row sp"><button class="x" style="background:#252B4A;color:#F3F5FF" data-act="fday" data-v="-1" aria-label="Día anterior">‹</button><div style="text-align:center"><p class="muted">${k === todayK() ? 'Hoy' : fdate(k)}</p><div class="big num" style="color:var(--coral)">${fmt(t.k)}</div><p class="muted">de ${fmt(pl.kcal)} kcal</p></div><button class="x" style="background:#252B4A;color:#F3F5FF" data-act="fday" data-v="1" aria-label="Día siguiente" ${k >= todayK() ? 'disabled' : ''}>›</button></div>
+  return `<div class="band"><div class="in">${comidaTabs()}<div class="row sp"><button class="x" style="background:#252B4A;color:#F3F5FF" data-act="fday" data-v="-1" aria-label="Día anterior">‹</button><div style="text-align:center"><p class="muted">${k === todayK() ? 'Hoy' : fdate(k)}</p><div class="big num" style="color:var(--coral)">${fmt(t.k)}</div><p class="muted">de ${fmt(pl.kcal)} kcal</p></div><button class="x" style="background:#252B4A;color:#F3F5FF" data-act="fday" data-v="1" aria-label="Día siguiente" ${k >= todayK() ? 'disabled' : ''}>›</button></div>
     <div style="margin-top:14px">${[['Proteína', t.p, pl.prot, '#C6FF3D'], ['Hidratos', t.c, pl.carb, '#7B5CFF'], ['Grasa', t.f, pl.fat, '#FFD23F']].map(([n, v, m, col]) => `<div class="row sp" style="margin-top:8px;font-size:15px"><span>${n}</span><span class="num">${r0(v)} / ${m} g</span></div><div class="bar"><i style="width:${clamp(v / m * 100, 0, 100)}%;background:${col}"></i></div>`).join('')}</div>
     <button class="btn w" style="margin-top:16px" data-act="add-food">${I.cam} Añadir comida</button></div></div>
   <div class="wrap">${MEALS.map(([m, n]) => { const fs = (d.foods || []).filter(x => x.meal === m), mk = fs.reduce((a, x) => a + num(x.kcal), 0);
@@ -1097,6 +1249,7 @@ function renderSheet() {
   if (s.type === 'planday') h = sheetPlanDay(s);
   if (s.type === 'meas') h = sheetMeas();
   if (s.type === 'checkin') h = sheetCheckin(s);
+  if (s.type === 'shop') h = sheetShop();
   if (s.type === 'num') { const d = S.days[todayK()] || {}, w = s.f === 'water';
     h = sheetHead(w ? 'Agua de hoy' : 'Pasos de hoy') + `<label class="f" for="num-in">${w ? 'Vasos de 250 ml' : 'Pasos en total'}</label><input class="i" id="num-in" inputmode="numeric" value="${num(d[s.f])}" style="font-size:28px;font-weight:800">
       <p class="muted" style="margin-top:8px">${w ? 'Pon el número exacto de vasos.' : 'Pon el total exacto que marca tu móvil o tu reloj.'}</p>
@@ -1424,6 +1577,18 @@ document.addEventListener('click', async e => {
     case 'set-cycle': S.profile.cycleLen = +v; saveProfile(); render(); break;
     case 'cycle-restart': S.profile.cycleStart = todayK(); saveProfile(); render(); toast('Ciclo nuevo. ¡Vamos!'); break;
     case 'rat-set': S.profile.rat = v === 'chico' ? 'chico' : 'chica'; saveProfile(); render(); toast(v === 'chico' ? 'Ahora entrenas con el chico.' : 'Ahora entrenas con la chica.'); break;
+    case 'ctab': S.comidaView = v; render(); scrollTo(0, 0); break;
+    case 'diet-day': S.dietDay = +v; render(); break;
+    case 'diet-meals': case 'diet-veg': { const prev = JSON.parse(JSON.stringify(S.profile.diet || null)); S.profile.diet = {...dietCfg(), ...(act === 'diet-meals' ? {meals: +v} : {veg: v === '1'})}; undoable(() => { S.profile.diet = prev; saveProfile(); }); saveProfile(); render(); toast(act === 'diet-meals' ? `${v} comidas al día` : v === '1' ? 'Menú vegetariano' : 'Menú de todo'); break; }
+    case 'diet-swap': { const W = dietWeek(), D = W.days[S.dietDay ?? dowIdx(todayK())], m = D.meals.find(x => x.meal === v); if (!m?.d) break; const prev = JSON.parse(JSON.stringify(S.profile.diet || null)), cfg = dietCfg(); cfg.swaps = {...cfg.swaps, [m.key]: (cfg.swaps[m.key] || 0) + 1};
+      for (const kk of Object.keys(cfg.swaps)) if (kk.split('|')[0] < addDays(W.ws, -7)) delete cfg.swaps[kk];
+      S.profile.diet = cfg; undoable(() => { S.profile.diet = prev; saveProfile(); }); saveProfile(); render(); toast('Plato cambiado'); break; }
+    case 'diet-tick': { const W = dietWeek(), D = W.days[S.dietDay ?? dowIdx(todayK())], m = D.meals.find(x => x.meal === v); if (!m?.d) break; if (D.k > todayK()) return toast('Ese día aún no ha llegado');
+      const k = D.k, d = day(k), id = dietFoodId(k, v), had = (d.foods || []).some(f => f.id === id), bf = {steps: d.steps, water: d.water, k: totals(k).k}; undoable(snapDay(k));
+      d.foods = had ? d.foods.filter(f => f.id !== id) : [...(d.foods || []), {id, meal: v, name: m.d.n, g: r0(m.items.reduce((a, x) => a + x.g, 0)), kcal: r0(m.tot.k), p: r1(m.tot.p), c: r1(m.tot.c), f: r1(m.tot.f), ts: Date.now()}];
+      saveDay(k); render(); toast(had ? 'Quitado de lo que has comido' : 'Apuntado en Comida'); if (!had) celebrate(k, bf); break; }
+    case 'diet-shop': openSheet('shop'); break;
+    case 'shop-tick': { const ws = weekStart(todayK()); let h = {}; try { h = JSON.parse(localStorage.getItem('gym-compra-' + ws) || '{}'); } catch {} h[v] = !h[v]; try { localStorage.setItem('gym-compra-' + ws, JSON.stringify(h)); } catch {} const y = $('.sheet').scrollTop; renderSheet(); $('.sheet').scrollTop = y; break; }
     case 'gym-tok-show': try { S.gymTok = await window.gymToken(false); render(); } catch { toast('No he podido traer tu clave'); } break;
     case 'gym-tok-new': try { S.gymTok = await window.gymToken(true); render(); toast('Clave nueva. Ponla en tu Atajo.'); } catch { toast('No he podido cambiar la clave'); } break;
     case 'gym-tok-copy': try { await navigator.clipboard.writeText(S.gymTok); toast('Clave copiada'); } catch { const r = document.createRange(); r.selectNodeContents($('#gym-key')); getSelection().removeAllRanges(); getSelection().addRange(r); toast('Mantén pulsado para copiar'); } break;
