@@ -464,12 +464,12 @@ const EX = {
   lat_band: ['Elevaciones laterales con banda', 'bandas', 'corporal', 0, 0, 'lateral'],
   step_glute: ['Step up al cajón (enfoque glúteo)', 'mancuernas+banco', 'kg/mano', .05, 1, 'stepup'], hyper45: ['Hiperextensión 45º (enfoque glúteo)', 'hiperextension', 'corporal', 0, 0, 'rdl'],
   abd_ss: ['Abductora: superserie inclinada + apoyada', 'abductora', 'kg', .4, 5, 'abductor'], knee_raise: ['Elevación de rodillas', 'nada', 'corporal', 0, 0, 'kneeraise'],
-  pulldown_close: ['Jalón agarre neutro o supino cerrado', 'jalon|poleas', 'kg', .35, 2.5, 'pulldown'], pullover_cable: ['Pullover en polea', 'poleas', 'kg', .12, 2.5, 'pulldown'],
-  row_db_incl: ['Remo con mancuerna en banco inclinado', 'mancuernas+banco', 'kg/mano', .1, 1, 'row'], facepull: ['Face pull en polea', 'poleas', 'kg', .1, 2.5, 'seatrow'],
+  pulldown_close: ['Jalón agarre neutro o supino cerrado', 'jalon|poleas', 'kg', .35, 2.5, 'pulldown'], pullover_cable: ['Pullover en polea', 'poleas', 'kg', .12, 2.5, 'pulloverc'],
+  row_db_incl: ['Remo con mancuerna en banco inclinado', 'mancuernas+banco', 'kg/mano', .1, 1, 'row'], facepull: ['Face pull en polea', 'poleas', 'kg', .1, 2.5, 'facepull'],
   hammer: ['Curl martillo', 'mancuernas', 'kg/mano', .05, 1, 'curl'], tri_oh: ['Extensión de tríceps sobre la cabeza', 'poleas|mancuernas', 'kg', .08, 2.5, 'triext'],
   split_glute: ['Sentadilla búlgara (enfoque glúteo)', 'mancuernas+banco', 'kg/mano', .05, 1, 'split'], hip_sl: ['Hip thrust a una pierna', 'banco', 'corporal', 0, 0, 'bridge'],
-  press_sl: ['Prensa a una pierna, pies altos', 'prensa', 'kg', .4, 5, 'legpress'], stairs: ['Escaleras (máquina)', 'cardio', 'min', 0, 0, 'stepup'],
-  ab_wheel: ['Rueda abdominal o leñador en polea', 'nada', 'corporal', 0, 0, 'plank'], crunch_cable: ['Crunch en polea', 'poleas', 'kg', .15, 2.5, 'crunch'],
+  press_sl: ['Prensa a una pierna, pies altos', 'prensa', 'kg', .4, 5, 'legpress'], stairs: ['Escaleras (máquina)', 'cardio', 'min', 0, 0, 'stairs'],
+  ab_wheel: ['Rueda abdominal o leñador en polea', 'nada', 'corporal', 0, 0, 'wheel'], crunch_cable: ['Crunch en polea', 'poleas', 'kg', .15, 2.5, 'crunch'],
   hypo: ['Hipopresivos', 'nada', 'corporal', 0, 0, 'hypo'],
   plank: ['Plancha', 'nada', 'seg', 0, 0, 'plank'], deadbug: ['Dead bug', 'nada', 'corporal', 0, 0, 'deadbug'], sideplank: ['Plancha lateral', 'nada', 'seg', 0, 0, 'sideplank']
 };
@@ -608,12 +608,33 @@ lat_cable|Hombro|Polea baja al lado contrario;Sube el brazo hasta el hombro;Baja
 lat_band|Hombro|Banda bajo los pies;Sube los brazos a los lados;Baja despacio|Encoger hombros;Ir rápido
 plank|Abdomen, hombros|Antebrazos bajo los hombros;Cuerpo en línea recta;Aprieta glúteo y abdomen;Respira|Cadera caída;Cadera muy alta
 deadbug|Abdomen|Boca arriba, brazos al techo, rodillas a 90 grados;Estira brazo y pierna contrarios;Lumbar pegada al suelo|Despegar la lumbar;Ir rápido
-sideplank|Abdomen lateral, glúteo medio|Codo bajo el hombro;Cuerpo recto de cabeza a pies;Cadera arriba|Cadera caída;Girar el pecho al suelo`;
+sideplank|Abdomen lateral, glúteo medio|Codo bajo el hombro;Cuerpo recto de cabeza a pies;Cadera arriba|Cadera caída;Girar el pecho al suelo
+step_glute|Glúteo mayor, cuádriceps|Cajón a la altura de la rodilla o algo menos;Tronco inclinado hacia delante y peso en el talón de arriba;Sube empujando con esa pierna, sin impulsarte con la de abajo;Baja despacio, 2-3 segundos|Impulsarte con el pie de abajo;Tronco vertical (trabaja más el cuádriceps);Rodilla que se va hacia dentro
+hyper45|Glúteo mayor, isquios|Ajusta el rodillo justo por debajo de la cadera;Espalda alta redondeada y barbilla al pecho;Puntas de los pies hacia fuera;Sube apretando el glúteo hasta alinear el cuerpo, no más|Arquear la zona lumbar al subir;Subir por encima de la línea del cuerpo;Tirar con la espalda en vez del glúteo
+abd_ss|Glúteo medio y menor|20 repeticiones con el tronco inclinado hacia delante, agarrada a la máquina;Sin descanso, 20 más con la espalda apoyada;Abre controlando y aguanta 1 segundo fuera;Cierra despacio sin que choquen las placas|Rebotar con el peso;Abrir solo un poco por usar demasiado peso;Descansar entre las dos partes
+knee_raise|Abdomen (sobre todo la parte baja)|Espalda pegada al respaldo o tumbada en el suelo;Sube las rodillas al pecho enrollando un poco la pelvis;Baja despacio sin soltar del todo la tensión;Expulsa el aire al subir|Balancear las piernas;Arquear la zona lumbar al bajar;Subir solo los muslos sin enrollar la pelvis
+pulldown_close|Dorsal, redondo mayor, bíceps|Agarre estrecho con palmas enfrentadas o hacia ti;Pecho alto y ligera inclinación atrás;Lleva los codos hacia las costillas, pegados al cuerpo;Sube controlando hasta estirar los brazos|Tirar con los brazos y balancear el cuerpo;Llevar la barra por detrás de la nuca;Encoger los hombros hacia las orejas
+pullover_cable|Dorsal, redondo mayor|De pie frente a la polea alta, cadera algo atrás;Brazos casi rectos y codos fijos;Baja la barra o cuerda en arco hasta los muslos;Sube despacio notando el estiramiento|Doblar los codos (se convierte en tríceps);Mover el tronco para ayudarte;Subir demasiado y perder tensión
+row_db_incl|Espalda media, dorsal, deltoide posterior|Banco inclinado a unos 30-45º y pecho apoyado;Brazos colgando, mancuernas neutras;Tira llevando los codos hacia la cadera;Junta las escápulas arriba 1 segundo|Despegar el pecho del banco;Tirar con el bíceps y no con la espalda;Encoger los hombros
+facepull|Deltoide posterior, trapecio medio, manguito rotador|Polea a la altura de la cara con cuerda;Tira hacia la frente abriendo la cuerda;Codos altos y hacia fuera, termina con los puños junto a las orejas;Vuelve despacio|Usar demasiado peso y echarte atrás;Codos bajos (se convierte en remo);Tirar con el cuello
+hammer|Braquial, braquiorradial, bíceps|De pie, mancuernas con las palmas enfrentadas;Codos pegados al cuerpo;Sube sin girar la muñeca;Baja despacio hasta estirar|Balancear el cuerpo;Adelantar los codos;Bajar sin control
+tri_oh|Tríceps (porción larga)|Cuerda de polea o mancuerna por detrás de la cabeza;Codos apuntando al techo y cerca de la cabeza;Estira los brazos del todo arriba;Baja despacio hasta notar el estiramiento|Abrir los codos hacia fuera;Arquear la zona lumbar;Mover los hombros en vez de solo los codos
+split_glute|Glúteo mayor, cuádriceps, aductores|Pie de atrás apoyado en el banco y paso largo;Tronco inclinado hacia delante, peso en el pie de delante;Baja hasta que la rodilla de atrás casi toque el suelo;Sube empujando con el talón|Paso corto (trabaja más el cuádriceps);Rodilla que se va hacia dentro;Impulsarte con la pierna de atrás
+hip_sl|Glúteo mayor|Espalda alta apoyada en el banco y un pie en el suelo;La otra pierna doblada en el aire;Sube la cadera apretando el glúteo, barbilla al pecho;Arriba 1 segundo, baja controlando|Arquear la zona lumbar;Que la cadera se tuerza hacia un lado;Pie demasiado lejos (trabaja el femoral)
+press_sl|Glúteo mayor, isquios, cuádriceps|Un pie en la parte alta de la plataforma, centrado;Baja hasta que la rodilla esté cerca del pecho sin despegar la cadera;Empuja con el talón;No bloquees la rodilla arriba|Despegar la cadera del respaldo;Rodilla hacia dentro;Bajar tanto que se redondee la espalda
+stairs|Glúteo, cuádriceps, corazón|Ritmo en el que puedas hablar con frases cortas;Apoya todo el pie en cada escalón;Tronco algo inclinado, sin colgarte de las barras;Si cuesta, baja el nivel antes que agarrarte|Apoyarte en los brazos;Subir de puntillas;Empezar demasiado rápido
+ab_wheel|Abdomen, dorsal|De rodillas, rueda bajo los hombros;Abdomen apretado y pelvis metida;Rueda hacia delante solo hasta donde mantengas la espalda recta;Vuelve tirando con el abdomen. Alternativa: leñador en polea, girando el tronco de arriba abajo con brazos rectos|Hundir la zona lumbar;Ir demasiado lejos el primer día;Volver con la cadera primero
+crunch_cable|Abdomen|De rodillas frente a la polea alta, cuerda junto a la cabeza;Cadera quieta;Enrolla el tronco llevando los codos hacia los muslos;Sube despacio sin soltar la tensión|Mover la cadera hacia atrás;Tirar con los brazos;Usar tanto peso que te levanta
+hypo|Faja abdominal, suelo pélvico|De pie, rodillas algo dobladas y espalda larga;Suelta todo el aire;Sin coger aire, abre las costillas como si respiraras: el abdomen se mete solo;Aguanta 10-20 segundos y respira con calma entre apneas|Hacerlo justo después de comer;Apretar el abdomen con fuerza;Hacerlo con tensión alta, embarazo o problemas de salud sin consultar`;
 const HOW = Object.fromEntries(HOW_TXT.split('\n').map(l => { const [k, m, c, e] = l.split('|'); return [k, {m, c: c.split(';'), e: e.split(';')}]; }));
 
 /* ---------- ilustraciones propias: figura de palitos, inicio y final ---------- */
 // h cabeza, s hombro, p cadera, k rodilla, a tobillo, e codo, w muñeca; mayúsculas = extremidad lejana. Tras «|»: P disco, D mancuerna, G kettlebell, B banco x,y,w,h, M máquina x,y,w,h, C cable x1,y1,x2,y2, R barra x1,y1,x2,y2
 const POSE = {
+  pulloverc: ['h68,22 s64,34 p54,64 k58,86 a56,108 e80,24 w96,16|C116,0,96,16', 'h68,22 s64,34 p54,64 k58,86 a56,108 e74,50 w72,66|C116,0,72,66'],
+  facepull: ['h60,16 s60,30 p60,62 k61,86 a60,108 e78,30 w96,30|C120,28,96,30', 'h58,16 s58,30 p58,62 k59,86 a58,108 e50,18 w70,14|C120,28,70,14'],
+  wheel: ['h80,58 s70,64 p46,80 k40,106 a14,108 e72,86 w76,102|P76,102', 'h102,84 s92,90 p62,94 k40,106 a14,108 e104,98 w108,102|P108,102'],
+  stairs: ['h56,8 s56,22 p56,54 k72,66 a72,86 K54,78 A52,98 e64,36 w70,48|M62,88,50,24 M30,100,32,12', 'h64,8 s64,22 p66,54 k68,72 a70,86 K58,78 A50,94 e72,38 w76,50 E56,38 W54,50|M62,88,50,24 M30,100,32,12'],
   kneeraise: ['h60,14 s60,28 p60,60 k60,84 a60,106 e72,30 w78,30|B48,18,6,48', 'h60,14 s60,28 p60,60 k84,58 a86,82 e72,30 w78,30|B48,18,6,48'],
   crunch: ['h58,30 s60,44 p60,76 k60,106 a88,108 e52,40 w56,30|C56,0,56,30', 'h40,84 s46,74 p60,78 k60,106 a88,108 e40,72 w42,64|C56,0,42,64'],
   hypo: ['h72,34 s66,46 p50,68 k58,88 a52,108 e66,62 w60,76'],
