@@ -1,0 +1,1 @@
+window.SUPA = { url: "https://ouxfvzqqgdkqckyodrho.supabase.co", anon: "sb_publishable_V6ZhneMg9rv2KzaPjrF6Zw_-v9stnGE" }; // clave pública: segura en el navegador (los datos los protegen las reglas de Supabase)
